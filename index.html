@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Bike the Bay (Postsession 2026)</title>
+  <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.css" rel="stylesheet">
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    #map {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100vh;
+    }
+  </style>
+</head>
+
+<body>
+  <style>
+    .styles-container {
+      position: fixed;
+      top: 0.5em;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .map-overlay-container {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 30vh;
+      width: 100%;
+    }
+
+    .map-overlay {
+      width: 100%;
+      font:
+        12px/20px 'Helvetica Neue',
+        Arial,
+        Helvetica,
+        sans-serif;
+      background-color: #fff;
+      border-radius: 1em;
+      padding: 1em;
+      margin: 1em;
+    }
+
+    .map-overlay h2,
+    .map-overlay p {
+      margin: 0 0 10px;
+    }
+
+    .buttons-container {
+      text-align: center;
+    }
+
+    button {
+      width: 6vh;
+      font-size: 2em;
+      border-radius: 0.5em;
+      margin: 0 0.1em;
+      height: 1.8em;
+      background-color: black;
+      color: #fff;
+      font-weight: bold;
+      border: 3px solid white;
+    }
+
+    h1 {
+      margin: 0;
+      padding: 0;
+    }
+
+    :active {
+      background-color: #0d3a29;
+      border-color: #df9f58;
+    }
+
+    :focus {
+      background-color: #0d3a29;
+      border-color: #df9f58;
+    }
+  </style>
+
+  <div id="map"></div>
+
+  <!-- <div class="styles-container">
+    <button onclick=" switchStyle('outdoors')">Outdoors</button>
+    <button onclick="switchStyle('satellite')">Satellite</button>
+  </div> -->
+
+  <div class="map-overlay-container">
+    <div class="map-overlay">
+      <h1 id="location-title"></h1>
+      <h3 id="landmarks"></h3>
+      <div class='buttons-container'>
+        <button onclick=" showDay(0)">1</button>
+        <button onclick="showDay(1)">2</button>
+        <button onclick="showDay(2)">3</button>
+        <button onclick="showDay(3)">4</button>
+        <button onclick="showDay(4)">5</button>
+        <button onclick="showDay(5)">6</button>
+        <small><a target="_blank" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vTNw0e583X1cRLA4AZ16hERlCQ80CRZxfdx6vnaCN4kbLwWOxMPM4ZCv8f8xMjNDImd-IcPwE5bEGCN/pubhtml?gid=1082606416&single=true">Details</a></small>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    // Based on example: https://docs.mapbox.com/mapbox-gl-js/example/playback-locations/
+    mapboxgl.accessToken = 'pk.eyJ1IjoiZG9tbGV0IiwiYSI6ImNtYXNmd3pkejBtbzMycnB5Z2lxeHV3emoifQ.2eHmSbQvmm9wTT344pyrRQ';
+    const map = new mapboxgl.Map({
+      container: 'map',
+      // Choose from Mapbox's core styles, or make your own style with Mapbox Studio
+      style: 'mapbox://styles/mapbox/outdoors-v12',
+      center: [-122.193313, 37.761248],
+      zoom: 17.87,
+      minZoom: 9,
+      bearing: 0.00,
+      pitch: 45.00,
+      attributionControl: false,
+      logoPosition: 'top-left'
+    });
+
+
+    const title = document.getElementById('location-title');
+    const landmarks = document.getElementById('landmarks');
+
+    const locations = [
+      {
+        'id': '1',
+        'title': 'Day 1: 🌁 GG Bridge',
+        'landmarks': 'Points of Interest: Sports Basement Presidio, Crissy Field, Golden Gate Bridge, Vista Point',
+        'camera': {
+
+          center: [-122.43302, 37.799],
+          zoom: 11,
+          bearing: -14.4,
+          pitch: 55
+        }
+      },
+      {
+        'id': '2',
+        'title': 'Day 2: ⛴ Angel Island',
+        'landmarks': 'Points of Interest: SF Ferry Terminal, Immigration Museum, Camp Reynolds Hospital, Quarry Beach, Fort McDowell (East Garrison), Camp Reynolds (West Garrison).',
+        'camera': {
+          center: [-122.43429, 37.85285],
+          bearing: 0,
+          zoom: 13,
+          pitch: 47
+        }
+      },
+      {
+        'id': '3',
+        'title': 'Day 3: 🚚 Port of Oakland',
+        'landmarks': 'Points of Interest: 7th Street (West Oakland), Middle Harbor Park, Brooklyn Basin, USS Potomac, Lake Merritt BART, Port of Oakland.',
+        'camera': {
+          center: [-122.286356, 37.800789],
+          bearing: 0,
+          pitch: 25,
+          zoom: 12
+        }
+      },
+      {
+        'id': '4',
+        'title': 'Day 4: 🐎 Iron Horse Trail (EB)',
+        'landmarks': 'Points of Interest: Iron Horse Regional Park, Pleasant Hill BART, Concord BART.',
+        'camera': {
+          center: [-122.047002, 37.805531],
+          bearing: 0,
+          pitch: 0,
+          zoom: 9.5
+        }
+      },
+      {
+        'id': '5',
+        'title': 'Day 5: 🏝️ Alameda Islands',
+        'landmarks': 'Points of Interest: High Street Bridge, Sandy Beach.',
+        'camera': {
+          center: [-122.217710, 37.743396],
+          bearing: 9.6,
+          pitch: 49,
+          zoom: 13
+        }
+      },
+      {
+        'id': '6',
+        'title': 'Day 6: 🍜 Eat Chinese Food',
+        'landmarks': 'Points of Interest: Sports Basement Presidio, Washington Square Park, Portsmouth Square, Hang Ah Tea Room, Willy "Woo-Woo" Park.',
+        'camera': {
+          center: [-122.432280, 37.793867],
+          bearing: 9.6,
+          pitch: 49,
+          zoom: 12.5
+        }
+      }
+    ];
+
+    function highlightBorough(code) {
+      // Only show the polygon feature that corresponds to `borocode` in the data.
+      map.setFilter('highlight', ['==', 'borocode', code]);
+    }
+    // hide layers unless user clicked that day
+    function showDay(index) {
+      if (index == 0) {
+        map.setLayoutProperty('day01', 'visibility', 'visible');
+        map.setLayoutProperty('day02', 'visibility', 'none');
+        map.setLayoutProperty('day03', 'visibility', 'none');
+        map.setLayoutProperty('day04', 'visibility', 'none');
+        map.setLayoutProperty('day05', 'visibility', 'none');
+        map.setLayoutProperty('day06', 'visibility', 'none');
+      } else if (index == 1) {
+        map.setLayoutProperty('day01', 'visibility', 'none');
+        map.setLayoutProperty('day02', 'visibility', 'visible');
+        map.setLayoutProperty('day03', 'visibility', 'none');
+        map.setLayoutProperty('day04', 'visibility', 'none');
+        map.setLayoutProperty('day05', 'visibility', 'none');
+        map.setLayoutProperty('day06', 'visibility', 'none');
+      } else if (index == 2) {
+        map.setLayoutProperty('day01', 'visibility', 'none');
+        map.setLayoutProperty('day02', 'visibility', 'none');
+        map.setLayoutProperty('day03', 'visibility', 'visible');
+        map.setLayoutProperty('day04', 'visibility', 'none');
+        map.setLayoutProperty('day05', 'visibility', 'none');
+        map.setLayoutProperty('day06', 'visibility', 'none');
+      } else if (index == 3) {
+        map.setLayoutProperty('day01', 'visibility', 'none');
+        map.setLayoutProperty('day02', 'visibility', 'none');
+        map.setLayoutProperty('day03', 'visibility', 'none');
+        map.setLayoutProperty('day04', 'visibility', 'visible');
+        map.setLayoutProperty('day05', 'visibility', 'none');
+        map.setLayoutProperty('day06', 'visibility', 'none');
+      } else if (index == 4) {
+        map.setLayoutProperty('day01', 'visibility', 'none');
+        map.setLayoutProperty('day02', 'visibility', 'none');
+        map.setLayoutProperty('day03', 'visibility', 'none');
+        map.setLayoutProperty('day04', 'visibility', 'none');
+        map.setLayoutProperty('day05', 'visibility', 'visible');
+        map.setLayoutProperty('day06', 'visibility', 'none');
+      } else {
+        map.setLayoutProperty('day01', 'visibility', 'none');
+        map.setLayoutProperty('day02', 'visibility', 'none');
+        map.setLayoutProperty('day03', 'visibility', 'none');
+        map.setLayoutProperty('day04', 'visibility', 'none');
+        map.setLayoutProperty('day05', 'visibility', 'none');
+        map.setLayoutProperty('day06', 'visibility', 'visible');
+      }
+      playback(index);
+      console.log('index is ' + index);
+    }
+    function switchStyle(style) {
+      if (style == 'outdoors') {
+        map.setStyle('mapbox://styles/mapbox/outdoors-v12');
+        showDay(index);
+      } else {
+        map.setStyle('mapbox://styles/mapbox/satellite-streets-v12');
+        showDay(index);
+      }
+    }
+    function playback(index) {
+      title.textContent = locations[index].title;
+      landmarks.textContent = locations[index].landmarks;
+
+      // highlightBorough(locations[index].id ? locations[index].id : '');
+
+      // Animate the map position based on camera properties.
+      map.flyTo(locations[index].camera);
+    }
+
+    // Display the last item first.
+    title.textContent = locations[locations.length - 1].title;
+    landmarks.textContent = locations[locations.length - 1].landmarks;
+
+
+    map.on('load', () => {
+      // add route line sources
+      map.addSource('day01', {
+        type: 'geojson',
+        data: 'day01.geojson'
+      });
+      map.addSource('day02', {
+        type: 'geojson',
+        data: 'day02.geojson'
+      });
+      map.addSource('day03', {
+        type: 'geojson',
+        data: 'day03.geojson'
+      });
+      map.addSource('day04', {
+        type: 'geojson',
+        data: 'day04.geojson'
+      });
+      map.addSource('day05', {
+        type: 'geojson',
+        data: 'day05.geojson'
+      });
+      map.addSource('day06', {
+        type: 'geojson',
+        data: 'day06.geojson'
+      });
+      // add route line layers
+      map.addLayer({
+        id: 'day01',
+        source: 'day01',
+        type: 'line',
+        "paint": {
+          "line-color": "blue",
+          "line-width": 5,
+          "line-dasharray": [1, 1]
+        }
+      });
+      map.addLayer({
+        id: 'day02',
+        source: 'day02',
+        type: 'line',
+        "layout": {
+          visibility: 'none'
+        },
+        "paint": {
+          "line-color": "blue",
+          "line-width": 5,
+          "line-dasharray": [1, 1],
+        }
+      });
+      map.addLayer({
+        id: 'day03',
+        source: 'day03',
+        type: 'line',
+        "layout": {
+          visibility: 'none'
+        },
+        "paint": {
+          "line-color": "blue",
+          "line-width": 5,
+          "line-dasharray": [1, 1]
+        }
+      });
+      map.addLayer({
+        id: 'day04',
+        source: 'day04',
+        type: 'line',
+        "layout": {
+          visibility: 'none'
+        },
+        "paint": {
+          "line-color": "blue",
+          "line-width": 5,
+          "line-dasharray": [1, 1]
+        }
+      });
+      map.addLayer({
+        id: 'day05',
+        source: 'day05',
+        type: 'line',
+        "layout": {
+          visibility: 'none'
+        },
+        "paint": {
+          "line-color": "blue",
+          "line-width": 5,
+          "line-dasharray": [1, 1]
+        }
+      });
+      map.addLayer({
+        id: 'day06',
+        source: 'day06',
+        type: 'line',
+        "layout": {
+          visibility: 'none'
+        },
+        "paint": {
+          "line-color": "blue",
+          "line-width": 5,
+          "line-dasharray": [1, 1]
+        }
+      });
+      // https://docs.mapbox.com/mapbox-gl-js/example/add-terrain/
+      map.addSource('mapbox-dem', {
+        'type': 'raster-dem',
+        'url': 'mapbox://mapbox.mapbox-terrain-dem-v1',
+        'tileSize': 512,
+        'maxzoom': 14
+      });
+      map.setTerrain({ 'source': 'mapbox-dem', 'exaggeration': 2.5 });
+    });
+
+
+
+    // Start the playback animation for each borough.
+    index = 0
+
+
+    playback(index);
+    // Add zoom and rotation controls
+    map.addControl(new mapboxgl.NavigationControl());
+
+  </script>
+
+</body>
+
+</html>

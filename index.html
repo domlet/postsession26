@@ -190,7 +190,7 @@
       {
         'id': '5',
         'title': 'Day 5: 🏝️ Alameda Islands',
-        'landmarks': 'Points of Interest: High Street Bridge, Sandy Beach.',
+        'landmarks': 'Points of Interest: High Street Bridge, Bay Farm Bicycle Bridge, La Val\'s Pizza, MLK Shoreline, Sandy Beach.',
         'camera': {
           center: [-122.217710, 37.743396],
           bearing: 9.6,
@@ -222,42 +222,48 @@
         map.setLayoutProperty('day02', 'visibility', 'none');
         map.setLayoutProperty('day03', 'visibility', 'none');
         map.setLayoutProperty('day04', 'visibility', 'none');
-        map.setLayoutProperty('day05', 'visibility', 'none');
+        map.setLayoutProperty('day05a', 'visibility', 'none');
+        map.setLayoutProperty('day05b', 'visibility', 'none');
         map.setLayoutProperty('day06', 'visibility', 'none');
       } else if (index == 1) {
         map.setLayoutProperty('day01', 'visibility', 'none');
         map.setLayoutProperty('day02', 'visibility', 'visible');
         map.setLayoutProperty('day03', 'visibility', 'none');
         map.setLayoutProperty('day04', 'visibility', 'none');
-        map.setLayoutProperty('day05', 'visibility', 'none');
+        map.setLayoutProperty('day05a', 'visibility', 'none');
+        map.setLayoutProperty('day05b', 'visibility', 'none');
         map.setLayoutProperty('day06', 'visibility', 'none');
       } else if (index == 2) {
         map.setLayoutProperty('day01', 'visibility', 'none');
         map.setLayoutProperty('day02', 'visibility', 'none');
         map.setLayoutProperty('day03', 'visibility', 'visible');
         map.setLayoutProperty('day04', 'visibility', 'none');
-        map.setLayoutProperty('day05', 'visibility', 'none');
+        map.setLayoutProperty('day05a', 'visibility', 'none');
+        map.setLayoutProperty('day05b', 'visibility', 'none');
         map.setLayoutProperty('day06', 'visibility', 'none');
       } else if (index == 3) {
         map.setLayoutProperty('day01', 'visibility', 'none');
         map.setLayoutProperty('day02', 'visibility', 'none');
         map.setLayoutProperty('day03', 'visibility', 'none');
         map.setLayoutProperty('day04', 'visibility', 'visible');
-        map.setLayoutProperty('day05', 'visibility', 'none');
+        map.setLayoutProperty('day05a', 'visibility', 'none');
+        map.setLayoutProperty('day05b', 'visibility', 'none');
         map.setLayoutProperty('day06', 'visibility', 'none');
       } else if (index == 4) {
         map.setLayoutProperty('day01', 'visibility', 'none');
         map.setLayoutProperty('day02', 'visibility', 'none');
         map.setLayoutProperty('day03', 'visibility', 'none');
         map.setLayoutProperty('day04', 'visibility', 'none');
-        map.setLayoutProperty('day05', 'visibility', 'visible');
+        map.setLayoutProperty('day05a', 'visibility', 'visible');
+        map.setLayoutProperty('day05b', 'visibility', 'visible');
         map.setLayoutProperty('day06', 'visibility', 'none');
       } else {
         map.setLayoutProperty('day01', 'visibility', 'none');
         map.setLayoutProperty('day02', 'visibility', 'none');
         map.setLayoutProperty('day03', 'visibility', 'none');
         map.setLayoutProperty('day04', 'visibility', 'none');
-        map.setLayoutProperty('day05', 'visibility', 'none');
+        map.setLayoutProperty('day05a', 'visibility', 'none');
+        map.setLayoutProperty('day05b', 'visibility', 'none');
         map.setLayoutProperty('day06', 'visibility', 'visible');
       }
       playback(index);
@@ -305,9 +311,13 @@
         type: 'geojson',
         data: 'day04.geojson'
       });
-      map.addSource('day05', {
+      map.addSource('day05a', {
         type: 'geojson',
-        data: 'day05.geojson'
+        data: 'day05a.geojson'
+      });
+      map.addSource('day05b', {
+        type: 'geojson',
+        data: 'day05b.geojson'
       });
       map.addSource('day06', {
         type: 'geojson',
@@ -364,8 +374,21 @@
         }
       });
       map.addLayer({
-        id: 'day05',
-        source: 'day05',
+        id: 'day05a',
+        source: 'day05a',
+        type: 'line',
+        "layout": {
+          visibility: 'none'
+        },
+        "paint": {
+          "line-color": "blue",
+          "line-width": 5,
+          "line-dasharray": [1, 1]
+        }
+      });
+      map.addLayer({
+        id: 'day05b',
+        source: 'day05b',
         type: 'line',
         "layout": {
           visibility: 'none'
